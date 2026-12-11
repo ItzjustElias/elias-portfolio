@@ -177,6 +177,9 @@ export const PROJECTS: Project[] = [
 export const LISTED = PROJECTS.filter((p) => p.listed !== false);
 export const byId = (id: string) => PROJECTS.find((p) => p.id === id);
 
+export const GITHUB_COMMITS = 1_240;
+export const MINECRAFT_DOWNLOADS = 458_717 + 3_300 + 122_000;
+
 export const SYSTEM: [string, string][] = [
   ["Name", "Elias Bloem"],
   ["Location", "Belgium"],

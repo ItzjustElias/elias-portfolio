@@ -1,14 +1,23 @@
 import Link from "next/link";
 import Bar from "./components/Bar";
+import CountUp from "./components/CountUp";
 import Foot from "./components/Foot";
 import Secret from "./components/Secret";
-import { LINKS, LISTED, SYSTEM, UPTIME } from "./lib/data";
-import { repoYears } from "./lib/github";
+import {
+  GITHUB_COMMITS,
+  LINKS,
+  LISTED,
+  MINECRAFT_DOWNLOADS,
+  SYSTEM,
+  UPTIME,
+} from "./lib/data";
+import { repoStats } from "./lib/github";
 import { QUIP, stamp } from "./lib/report";
 
 export default async function Home() {
   const t = stamp();
-  const years = await repoYears();
+  const github = await repoStats();
+  const years = github?.years;
   const max = years ? Math.max(...years.map((y) => y.count)) : 1;
 
   const groups: { year: string; items: typeof LISTED }[] = [];
@@ -25,21 +34,21 @@ export default async function Home() {
       <main>
         <div className="wrap">
           <header className="head">
-            <p>---- Crash Report ----</p>
-            <p>{QUIP}</p>
-            <p>&nbsp;</p>
-            <p>Time: {t.display}</p>
-            <p>Description: Ticking developer</p>
+            <p className="head-line">---- Crash Report ----</p>
+            <p className="head-line">{QUIP}</p>
+            <p className="head-line">&nbsp;</p>
+            <p className="head-line">Time: {t.display}</p>
+            <p className="head-line">Description: Ticking developer</p>
           </header>
 
           <div className="hero">
             <div className="mast">
               <h1 className="name">
-                <span className="line">Elias</span>{" "}
-                <span className="line">Bloem</span>
+                <span className="line name-line">Elias</span>{" "}
+                <span className="line name-line">Bloem</span>
               </h1>
             </div>
-            <div className="about">
+            <div className="about hero-copy">
               <p>
                 Developer in Belgium. I study applied informatics at HOGENT
                 in Ghent and take on freelance work.
@@ -50,6 +59,69 @@ export default async function Home() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="wrap">
+          <section className="work-ledger" id="work" aria-labelledby="work-title">
+            <div className="ledger-heading">
+              <h2 id="work-title">A small measure of the work.</h2>
+              <p className="ledger-intro">
+                Independent projects, shared in public.
+              </p>
+            </div>
+
+            <div className="ledger-content">
+              {github && (
+                <div className="ledger-group">
+                  <div className="ledger-group-head">
+                    <h3>GitHub</h3>
+                  </div>
+                  <dl className="ledger-stats">
+                    <div>
+                      <dt>Commits</dt>
+                      <dd aria-label={`GitHub commits: ${GITHUB_COMMITS.toLocaleString("en-US")}`}>
+                        <CountUp value={GITHUB_COMMITS} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Original repositories</dt>
+                      <dd aria-label={`Original repositories: ${github.repositories.toLocaleString("en-US")}`}>
+                        <CountUp value={github.repositories} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Stars</dt>
+                      <dd aria-label={`GitHub stars: ${github.stars.toLocaleString("en-US")}`}>
+                        <CountUp value={github.stars} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Forks</dt>
+                      <dd aria-label={`GitHub forks: ${github.forks.toLocaleString("en-US")}`}>
+                        <CountUp value={github.forks} />
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              )}
+
+              <div className="ledger-group ledger-history">
+                <div className="ledger-group-head">
+                  <h3>Minecraft mods</h3>
+                </div>
+                <dl className="ledger-stats ledger-stats-single">
+                  <div>
+                    <dd aria-label={`Minecraft downloads: ${MINECRAFT_DOWNLOADS.toLocaleString("en-US")}`}>
+                      <CountUp value={MINECRAFT_DOWNLOADS} />
+                    </dd>
+                  </div>
+                </dl>
+                <p className="ledger-note">
+                  Combined Modrinth and CurseForge total; includes historical downloads from the now-offline Modrinth project.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
 
         <div className="wrap">
